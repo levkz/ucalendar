@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>uCalendar — Moodle to Google Calendar &amp; Tasks</title>
+    <meta
+      name="description"
+      content="Chrome extension that automatically syncs unfinished Moodle assignments from learn.ucu.edu.ua to Google Calendar and Google Tasks using your active browser session."
+    />
+    <!-- Add your Google Search Console verification tag here when ready:
+    <meta name="google-site-verification" content="YOUR_VERIFICATION_TOKEN" />
+    -->
+    <link rel="icon" type="image/png" href="./assets/icon-128.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="./">
+          <img src="./assets/icon-128.png" alt="uCalendar icon" />
+          <span>uCalendar</span>
+        </a>
+        <nav class="nav" aria-label="Primary">
+          <a href="./" aria-current="page">Home</a>
+          <a href="./privacy/">Privacy Policy</a>
+          <a href="https://github.com/levkz/ucalendar" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero" style="margin-top: 0">
+        <div class="pill-row">
+          <span class="pill">Chrome Extension · MV3</span>
+          <span class="pill">learn.ucu.edu.ua</span>
+          <span class="pill ok">No external server</span>
+        </div>
+        <h1>Moodle deadlines, synced straight to your Google Calendar &amp; Tasks.</h1>
+        <p class="hero-lead">
+          uCalendar automatically syncs your unfinished assignments from
+          <code>learn.ucu.edu.ua</code> into a dedicated Google Calendar and Google Tasks list
+          using your active browser session — no Moodle API tokens or manual exports required.
+        </p>
+        <p class="hero-sub">
+          Розширення Chrome, яке автоматично синхронізує невиконані завдання Moodle у ваш Google
+          Calendar і Google Tasks напряму з браузера, без сторонніх серверів.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="./privacy/">Privacy Policy</a>
+          <a
+            class="btn btn-outline"
+            href="https://github.com/levkz/ucalendar"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View Source on GitHub
+          </a>
+          <a
+            class="btn btn-outline"
+            href="https://github.com/levkz/ucalendar/issues"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Report an Issue
+          </a>
+        </div>
+      </section>
+
+      <section aria-labelledby="features-heading">
+        <h2 id="features-heading">Key features</h2>
+        <div class="grid">
+          <article class="card">
+            <h3>Flexible sync modes</h3>
+            <p>
+              Choose to sync Google Calendar events, Google Tasks, or both into dedicated
+              <code>Moodle Deadlines</code> lists without cluttering your primary calendar.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Smart diff-based syncing</h3>
+            <p>
+              Tracks a local hash cache so only new, changed, or completed assignments are sent to
+              Google APIs. Completed tasks you check off stay preserved.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Automatic background updates</h3>
+            <p>
+              Checks for changes when you visit Moodle and runs periodic background syncs at your
+              configured interval — or trigger a manual sync anytime.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Local-first privacy</h3>
+            <p>
+              Data moves strictly from your browser to your own Google account. Zero developer
+              servers, zero analytics, zero tracking, zero ads.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="howto-heading">
+        <h2 id="howto-heading">How it works</h2>
+        <ol class="steps">
+          <li>
+            <h3>Sign in with Google</h3>
+            <p>Open the uCalendar popup and connect your Google account via Chrome OAuth.</p>
+          </li>
+          <li>
+            <h3>Open Moodle</h3>
+            <p>
+              Visit <code>learn.ucu.edu.ua</code> while logged in so uCalendar can read your
+              unfinished assignments from your active session.
+            </p>
+          </li>
+          <li>
+            <h3>Stay in sync</h3>
+            <p>
+              Click <strong>Sync Now</strong> or let periodic background sync keep your deadlines
+              updated automatically.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="permissions-heading">
+        <h2 id="permissions-heading">Permissions &amp; data access</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Permission / Scope</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>identity</code></td>
+                <td>Authenticates your Google account via <code>chrome.identity</code> OAuth 2.0.</td>
+              </tr>
+              <tr>
+                <td><code>storage</code></td>
+                <td>Stores sync preferences and the local diff cache in your browser.</td>
+              </tr>
+              <tr>
+                <td><code>alarms</code></td>
+                <td>Schedules periodic background syncs at your chosen interval.</td>
+              </tr>
+              <tr>
+                <td><code>https://learn.ucu.edu.ua/*</code></td>
+                <td>Reads unfinished assignment metadata from your active Moodle session.</td>
+              </tr>
+              <tr>
+                <td><code>calendar.app.created</code> &amp; <code>calendarlist.readonly</code></td>
+                <td>Finds, creates, and manages only the dedicated <code>Moodle Deadlines</code> calendar.</td>
+              </tr>
+              <tr>
+                <td><code>tasks</code></td>
+                <td>Finds, creates, and manages the dedicated <code>Moodle Deadlines</code> Google Tasks list.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>&copy; 2026 uCalendar</span>
+        <div class="footer-links">
+          <a href="./privacy/">Privacy Policy</a>
+          <a href="https://github.com/levkz/ucalendar" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/levkz/ucalendar/issues" target="_blank" rel="noopener noreferrer">Support</a>
+          <a href="mailto:levko.kuzan@gmail.com">levko.kuzan@gmail.com</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
