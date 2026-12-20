@@ -59,3 +59,33 @@ Open the popup and click **Settings** to configure:
 - **Sync immediately when changes are detected:** Push Moodle fetches right away vs wait for manual/alarm sync.
 - **Remove completed assignments from calendar:** Delete events no longer returned by Moodle.
 - **Reset Local Cache:** Clears the local event mirror and pending queue so the next sync re-seeds from Google Calendar.
+
+## Permissions
+
+uCalendar requests only the permissions defined in [manifest.json](manifest.json#L12-L29). Below is what each one is used for, with links to the code that uses it.
+
+### Chrome Permissions
+
+| Permission | Purpose | Where it is used |
+| --- | --- | --- |
+| `identity` | Obtains, refreshes, caches, and revokes Google OAuth 2.0 access tokens via `chrome.identity`. | [getAuthToken](src/lib/google-calendar.ts#L24-L31), [fetchWithAuthRetry](src/lib/google-calendar.ts#L33-L58) (evicts expired cached tokens on `401` and retries), [signOut](src/lib/google-calendar.ts#L60-L73), [isConnected](src/background/service-worker.ts#L67-L74), [SIGN_IN](src/background/service-worker.ts#L439-L444) |
+| `storage` | Persists user settings, sync status, local event/task diff caches, Google calendar/task list IDs, last Moodle fetch timestamp, and pending items in `chrome.storage.local`. | [src/lib/storage.ts](src/lib/storage.ts#L24-L122), [moodleOrigin save](src/content/moodle-sync.ts#L188) |
+| `alarms` | Schedules periodic background syncs based on the user's configured interval (`backgroundAlarmMinutes`). | [configureAlarm](src/background/service-worker.ts#L101-L109), [onInstalled / onStartup / onAlarm](src/background/service-worker.ts#L411-L429) |
+
+### Host Permissions
+
+| Host Pattern | Purpose | Where it is used |
+| --- | --- | --- |
+| `https://learn.ucu.edu.ua/*` | Injects the Moodle content script, queries open Moodle tabs (no separate `tabs` permission is needed because of this host permission), and fetches action events via Moodle's same-origin AJAX endpoint using your active session. | [manifest.json content_scripts](manifest.json#L42-L52), [fetchActionEvents](src/content/moodle-sync.ts#L92-L153), [triggerSyncFromMoodleTab](src/background/service-worker.ts#L378-L409) |
+| `https://www.googleapis.com/*` | Calls the Google Calendar v3 REST API to find/create the `Moodle Deadlines` calendar and list, create, update, or delete synced events. | [CALENDAR_API_BASE / calendarFetch](src/lib/google-calendar.ts#L6), [findExistingMoodleCalendar](src/lib/google-calendar.ts#L108-L135), [ensureMoodleCalendar](src/lib/google-calendar.ts#L137-L185), [listMoodleEvents / CRUD](src/lib/google-calendar.ts#L192-L253) |
+| `https://tasks.googleapis.com/*` | Calls the Google Tasks v1 REST API to find/create the `Moodle Deadlines` task list and list, create, update, or delete synced tasks. | [TASKS_API_BASE / tasksFetch](src/lib/google-tasks.ts#L6), [ensureMoodleTaskList](src/lib/google-tasks.ts#L45-L89), [listTasks / CRUD](src/lib/google-tasks.ts#L91-L149) |
+
+### Google OAuth 2.0 Scopes
+
+| Scope | Purpose | Where it is used |
+| --- | --- | --- |
+| `https://www.googleapis.com/auth/calendar.app.created` | Creates and manages only the secondary `Moodle Deadlines` calendar created by uCalendar and its events (it does not modify your other calendars). | [ensureMoodleCalendar](src/lib/google-calendar.ts#L167-L177), [listMoodleEvents](src/lib/google-calendar.ts#L192-L217), [createEvent / updateEvent / deleteEvent](src/lib/google-calendar.ts#L219-L253) |
+| `https://www.googleapis.com/auth/calendar.calendarlist.readonly` | Lists the user's calendars in read-only mode to check whether a `Moodle Deadlines` calendar already exists (e.g., after reinstalling or resetting local storage) and verify the cached calendar ID is still present and visible. | [findExistingMoodleCalendar](src/lib/google-calendar.ts#L108-L135), [ensureMoodleCalendar](src/lib/google-calendar.ts#L143-L165) |
+| `https://www.googleapis.com/auth/tasks` | Finds or creates the `Moodle Deadlines` Google Tasks list and lists, creates, updates, or deletes synced assignment tasks (while preserving tasks you mark as completed). | [ensureMoodleTaskList](src/lib/google-tasks.ts#L45-L89), [listTasks](src/lib/google-tasks.ts#L91-L116), [createTask / updateTask / deleteTask](src/lib/google-tasks.ts#L118-L149) |
+
+> **Note:** When signing out, the extension also calls `https://accounts.google.com/o/oauth2/revoke` to revoke the current OAuth token in [signOut](src/lib/google-calendar.ts#L60-L73).

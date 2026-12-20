@@ -93,6 +93,47 @@ async function calendarFetch<T>(
   return (await response.json()) as T;
 }
 
+interface CalendarListEntry {
+  id: string;
+  summary?: string;
+  deleted?: boolean;
+  hidden?: boolean;
+}
+
+interface CalendarListResponse {
+  items?: CalendarListEntry[];
+  nextPageToken?: string;
+}
+
+async function findExistingMoodleCalendar(): Promise<CalendarListEntry | undefined> {
+  let pageToken = '';
+
+  do {
+    const params = new URLSearchParams({
+      maxResults: '250',
+      minAccessRole: 'owner',
+    });
+    if (pageToken) {
+      params.set('pageToken', pageToken);
+    }
+
+    const data = await calendarFetch<CalendarListResponse>(
+      `/users/me/calendarList?${params.toString()}`
+    );
+
+    const match = data.items?.find(
+      (item) => !item.deleted && !item.hidden && item.summary === CALENDAR_SUMMARY && item.id
+    );
+    if (match) {
+      return match;
+    }
+
+    pageToken = data.nextPageToken ?? '';
+  } while (pageToken);
+
+  return undefined;
+}
+
 export async function ensureMoodleCalendar(): Promise<string> {
   if (pendingCalendarPromise) {
     return pendingCalendarPromise;
@@ -102,19 +143,25 @@ export async function ensureMoodleCalendar(): Promise<string> {
     const cachedId = await getCalendarId();
     if (cachedId) {
       try {
-        const entry = await calendarFetch<{ id: string; deleted?: boolean; hidden?: boolean }>(
+        const entry = await calendarFetch<CalendarListEntry>(
           `/users/me/calendarList/${encodeURIComponent(cachedId)}`
         );
         if (!entry.deleted && !entry.hidden) {
           return cachedId;
         }
-        // Calendar was deleted or hidden from the user's calendar list; recreate below.
+        // Calendar was deleted or hidden from the user's calendar list; look up or recreate below.
       } catch (err) {
         if (!isNotFoundError(err)) {
           throw err;
         }
-        // Calendar was deleted (404/410) or belongs to a different account; recreate below.
+        // Calendar was deleted (404/410) or belongs to a different account; look up or recreate below.
       }
+    }
+
+    const existing = await findExistingMoodleCalendar();
+    if (existing?.id) {
+      await setCalendarId(existing.id);
+      return existing.id;
     }
 
     const created = await calendarFetch<{ id: string }>(
