@@ -105,6 +105,22 @@ interface CalendarListResponse {
   nextPageToken?: string;
 }
 
+async function hasEventsAccess(calendarId: string): Promise<boolean> {
+  try {
+    // calendar.calendarlist.readonly can see calendars created by other OAuth apps,
+    // while calendar.app.created returns 404 when accessing their events.
+    await calendarFetch<EventsListResponse>(
+      `/calendars/${encodeURIComponent(calendarId)}/events?maxResults=1`
+    );
+    return true;
+  } catch (err) {
+    if (isNotFoundError(err)) {
+      return false;
+    }
+    throw err;
+  }
+}
+
 async function findExistingMoodleCalendar(): Promise<CalendarListEntry | undefined> {
   let pageToken = '';
 
@@ -121,11 +137,12 @@ async function findExistingMoodleCalendar(): Promise<CalendarListEntry | undefin
       `/users/me/calendarList?${params.toString()}`
     );
 
-    const match = data.items?.find(
-      (item) => !item.deleted && !item.hidden && item.summary === CALENDAR_SUMMARY && item.id
-    );
-    if (match) {
-      return match;
+    for (const item of data.items ?? []) {
+      if (!item.deleted && !item.hidden && item.summary === CALENDAR_SUMMARY && item.id) {
+        if (await hasEventsAccess(item.id)) {
+          return item;
+        }
+      }
     }
 
     pageToken = data.nextPageToken ?? '';
@@ -146,10 +163,10 @@ export async function ensureMoodleCalendar(): Promise<string> {
         const entry = await calendarFetch<CalendarListEntry>(
           `/users/me/calendarList/${encodeURIComponent(cachedId)}`
         );
-        if (!entry.deleted && !entry.hidden) {
+        if (!entry.deleted && !entry.hidden && (await hasEventsAccess(cachedId))) {
           return cachedId;
         }
-        // Calendar was deleted or hidden from the user's calendar list; look up or recreate below.
+        // Calendar was deleted, hidden, or created by a different OAuth app; look up or recreate below.
       } catch (err) {
         if (!isNotFoundError(err)) {
           throw err;

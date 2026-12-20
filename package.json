@@ -1,13 +1,14 @@
 {
   "name": "ucalendar",
   "private": true,
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build --mode development",
+    "build:prod": "tsc --noEmit && vite build --mode production",
     "typecheck": "tsc --noEmit",
-    "package": "bun run build && bun -e \"const manifest = await Bun.file('dist/manifest.json').json(); const version = manifest.version; delete manifest.key; await Bun.write('dist/manifest.json', JSON.stringify(manifest, null, 2)); const out = '../ucalendar-v' + version + '.zip'; const p = Bun.spawnSync(['zip', '-r', '-FS', out, '.'], { cwd: 'dist', stdout: 'inherit', stderr: 'inherit' }); if (p.exitCode !== 0) process.exit(p.exitCode); console.log('Packaged dist/ (without key) -> ucalendar-v' + version + '.zip');\""
+    "package": "bun run build:prod && bun -e \"const manifest = await Bun.file('dist/manifest.json').json(); const out = '../ucalendar-v' + manifest.version + '.zip'; const p = Bun.spawnSync(['zip', '-r', '-FS', out, '.'], { cwd: 'dist', stdout: 'inherit', stderr: 'inherit' }); if (p.exitCode !== 0) process.exit(p.exitCode); console.log('Packaged dist/ -> ucalendar-v' + manifest.version + '.zip');\""
   },
   "dependencies": {
     "solid-js": "^1.9.5"
