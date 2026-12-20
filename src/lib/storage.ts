@@ -19,6 +19,7 @@ interface LocalStorageShape {
   moodleOrigin?: string;
   lastMoodleFetchAt?: string;
   pendingItems?: MoodleItem[];
+  signedOut?: boolean;
 }
 
 async function getLocal<K extends keyof LocalStorageShape>(
@@ -119,4 +120,13 @@ export async function getPendingItems(): Promise<MoodleItem[] | undefined> {
 
 export async function clearPendingItems(): Promise<void> {
   await ext.storage.local.remove('pendingItems');
+}
+
+export async function getSignedOut(): Promise<boolean> {
+  const { signedOut } = await getLocal('signedOut');
+  return Boolean(signedOut);
+}
+
+export async function setSignedOut(signedOut: boolean): Promise<void> {
+  await ext.storage.local.set({ signedOut });
 }

@@ -29,6 +29,7 @@ import {
   getLastMoodleFetchAt,
   getPendingItems,
   getSettings,
+  getSignedOut,
   getStoredStatus,
   getTaskCache,
   getTaskListId,
@@ -37,6 +38,7 @@ import {
   saveSettings,
   saveTaskCache,
   setLastMoodleFetchAt,
+  setSignedOut,
 } from '../lib/storage';
 import type {
   CachedEvent,
@@ -65,6 +67,9 @@ function runSerializedSync<T>(task: () => Promise<T>): Promise<T> {
 }
 
 async function isConnected(): Promise<boolean> {
+  if (await getSignedOut()) {
+    return false;
+  }
   try {
     await getAuthToken(false);
     return true;
@@ -438,6 +443,7 @@ ext.runtime.onMessage.addListener((message: RuntimeMessage, _sender, sendRespons
         }
         case 'SIGN_IN': {
           await getAuthToken(true);
+          await setSignedOut(false);
           await patchStatus({ connected: true, lastError: null });
           sendResponse({ ok: true, ...(await getFullState()) });
           return;

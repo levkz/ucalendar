@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build --mode development",
     "build:prod": "tsc --noEmit && vite build --mode production",
     "typecheck": "tsc --noEmit",
-    "package": "bun run build:prod && bun -e \"const manifest = await Bun.file('dist/manifest.json').json(); const out = '../ucalendar-v' + manifest.version + '.zip'; const p = Bun.spawnSync(['zip', '-r', '-FS', out, '.'], { cwd: 'dist', stdout: 'inherit', stderr: 'inherit' }); if (p.exitCode !== 0) process.exit(p.exitCode); console.log('Packaged dist/ -> ucalendar-v' + manifest.version + '.zip');\""
+    "package": "bun run build:prod && bun -e \"const manifest = await Bun.file('dist-prod/manifest.json').json(); const out = '../ucalendar-v' + manifest.version + '.zip'; const p = Bun.spawnSync(['zip', '-r', '-FS', out, '.'], { cwd: 'dist-prod', stdout: 'inherit', stderr: 'inherit' }); if (p.exitCode !== 0) process.exit(p.exitCode); console.log('Packaged dist-prod/ -> ucalendar-v' + manifest.version + '.zip');\""
   },
   "dependencies": {
     "solid-js": "^1.9.5"

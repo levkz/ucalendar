@@ -1,5 +1,5 @@
 import { ext } from './browser';
-import { getCalendarId, setCalendarId } from './storage';
+import { getCalendarId, setCalendarId, setSignedOut } from './storage';
 import type { GoogleCalendarEvent } from '../types/sync';
 
 const CALENDAR_SUMMARY = 'Moodle Deadlines';
@@ -63,13 +63,14 @@ export async function signOut(): Promise<void> {
     const token = result?.token;
     if (token) {
       await ext.identity.removeCachedAuthToken({ token });
-      await fetch(`https://accounts.google.com/o/oauth2/revoke?token=${token}`);
     }
   } catch (err) {
     console.warn('Sign out warning:', err);
   }
-  // Keep calendarId/taskListId so signing back into the same account reuses the existing calendar
-  // (calendar.app.created cannot call calendarList.list to rediscover it by name).
+  // Keep the Google OAuth grant active instead of calling /o/oauth2/revoke: revoking severs
+  // calendar.app.created access to existing calendars and causes duplicates on reconnect.
+  // Keep calendarId/taskListId so signing back into the same account reuses the existing calendar.
+  await setSignedOut(true);
 }
 
 async function calendarFetch<T>(
