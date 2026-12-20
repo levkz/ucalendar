@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "uCalendar",
+  "version": "0.2.0",
+  "description": "Синхронізує невиконані завдання Moodle у Google Calendar від дати відкриття до дедлайну.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": [
+    "identity",
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://learn.ucu.edu.ua/*",
+    "https://www.googleapis.com/*",
+    "https://tasks.googleapis.com/*"
+  ],
+  "oauth2": {
+    "client_id": "747020024873-5t3ca8otc1qabsdg8vhf9v85l1sp76gv.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/calendar.app.created",
+      "https://www.googleapis.com/auth/tasks"
+    ]
+  },
+  "background": {
+    "service_worker": "src/background/service-worker.ts",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "src/popup/index.html",
+    "default_title": "uCalendar",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://learn.ucu.edu.ua/*"
+      ],
+      "js": [
+        "src/content/moodle-sync.ts"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu95+OiQo4Oy+VB9Vn7ZRHfexBzWn4lvoOhfrTUGonccd9evSYjEad2CWxbBSTecTm5HiwzyJgTFZG6dv8VlSMwqAsYdqD8nedNHP3QGrDhdHbDpFuAec6InvIguUZxGwnLLN/mkheqbD/uQSDbq/8AgbDmvK+wROlixkDfPtYoSsUxWDW0cY35oBqaFEmN8FFQ4k+u1OBxt9j2dlfuSTsvyV15LX0XoibzeYc0aVi+9pAmBqShudVA3pxwCn9B4LA1SjLjG26yk67fhtz3t4t+fAGgQKtSGAwN/Rld3BY13uslqHauDq4laKVFuc0s4vics3w7uefpKRli96PGMA8wIDAQAB"
+}
