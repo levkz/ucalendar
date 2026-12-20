@@ -148,6 +148,11 @@ async function bootstrapTaskCacheFromTasks(taskListId: string): Promise<TaskCach
     const moodleId = extractMoodleIdFromNotes(task.notes);
     if (!moodleId || !task.id) continue;
 
+    // Never let an active duplicate overwrite an already-completed entry.
+    if (seeded[moodleId]?.status === 'completed' && task.status !== 'completed') {
+      continue;
+    }
+
     const due = task.due ?? '';
     const contentHash = await hashContent(
       JSON.stringify({ title: task.title, notes: task.notes ?? '', due })
@@ -157,6 +162,7 @@ async function bootstrapTaskCacheFromTasks(taskListId: string): Promise<TaskCach
       moodleId,
       googleTaskId: task.id,
       contentHash,
+      status: task.status ?? 'needsAction',
       item: {
         id: moodleId,
         title: task.title,
@@ -270,12 +276,16 @@ async function syncTasks(
   let deleted = 0;
 
   for (const entry of diff.toCreate) {
-    const createdTask = await createTask(taskListId, entry.payload);
+    const createdTask = await createTask(taskListId, {
+      ...entry.payload,
+      status: 'needsAction',
+    });
     if (createdTask.id) {
       const record: CachedTask = {
         moodleId: entry.item.id,
         googleTaskId: createdTask.id,
         contentHash: entry.contentHash,
+        status: createdTask.status ?? 'needsAction',
         item: entry.item,
         updatedAt: nowIso,
       };
@@ -285,11 +295,16 @@ async function syncTasks(
   }
 
   for (const entry of diff.toUpdate) {
-    await updateTask(taskListId, entry.existing.googleTaskId, entry.payload);
+    const updatedTask = await updateTask(
+      taskListId,
+      entry.existing.googleTaskId,
+      entry.payload
+    );
     nextCache[entry.item.id] = {
       moodleId: entry.item.id,
       googleTaskId: entry.existing.googleTaskId,
       contentHash: entry.contentHash,
+      status: updatedTask.status ?? entry.existing.status,
       item: entry.item,
       updatedAt: nowIso,
     };

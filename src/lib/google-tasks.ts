@@ -94,8 +94,8 @@ export async function listTasks(taskListId: string): Promise<GoogleTask[]> {
 
   do {
     const params = new URLSearchParams({
-      showCompleted: 'false',
-      showHidden: 'false',
+      showCompleted: 'true',
+      showHidden: 'true',
       maxResults: '100',
     });
     if (pageToken) {

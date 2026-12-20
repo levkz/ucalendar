@@ -49,6 +49,7 @@ export interface CachedTask {
   moodleId: string;
   googleTaskId: string;
   contentHash: string;
+  status?: 'needsAction' | 'completed';
   item: MoodleItem;
   updatedAt: string;
 }

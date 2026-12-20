@@ -137,7 +137,6 @@ export async function buildTaskPayload(item: MoodleItem): Promise<{
     title,
     notes,
     due,
-    status: 'needsAction',
   };
 
   return { payload, contentHash };
@@ -180,6 +179,8 @@ export async function diffTasksAgainstCache(
 
     if (!existing) {
       toCreate.push({ item, payload, contentHash });
+    } else if (existing.status === 'completed') {
+      unchanged.push(existing);
     } else if (existing.contentHash !== contentHash) {
       toUpdate.push({ item, payload, contentHash, existing });
     } else {
