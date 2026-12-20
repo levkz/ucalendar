@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "uCalendar",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Синхронізує невиконані завдання Moodle у Google Calendar від дати відкриття до дедлайну.",
   "icons": {
     "16": "icons/icon-16.png",
@@ -20,7 +20,7 @@
     "https://tasks.googleapis.com/*"
   ],
   "oauth2": {
-    "client_id": "589445780622-jm3m5crqiekcdptpabubuc7mmu5m47l7.apps.googleusercontent.com",
+    "client_id": "589445780622-h7qseh3gdif2tl5un3skltg657fp5ajh.apps.googleusercontent.com",
     "scopes": [
       "https://www.googleapis.com/auth/calendar.app.created",
       "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
